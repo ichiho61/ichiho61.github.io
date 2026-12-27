@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>うしもうもう ダウンロード</title>
+<meta name="description" content="牛を育てて、牧場を大きくする酪農ゲーム">
+<meta property="og:title" content="うしもうもう">
+<meta property="og:description" content="牛を育てて、牧場を大きくする酪農ゲーム">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ichiho61.github.io/download/">
+<meta property="og:image" content="https://ichiho61.github.io/download/icon.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root { --ink: #3a2a1a; --sub: #6b5a48; --bg: #c8e8a0; --card: #fffdf6; --line: #e5d6b8; --go: #3a2a1a; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+    background: var(--bg); color: var(--ink); font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif; line-height: 1.6; text-align: center; }
+  main { width: 100%; max-width: 380px; background: var(--card); border-radius: 24px; padding: 28px 20px; }
+  .icon { width: 120px; height: 120px; border-radius: 27px; display: block; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 14px 0 0; }
+  .lead { font-size: 15px; color: var(--sub); margin: 2px 0 20px; }
+  .store { display: flex; align-items: center; justify-content: center; min-height: 56px; margin-top: 10px; border-radius: 16px; font-size: 17px; font-weight: bold; text-decoration: none; }
+  a.store { background: var(--go); color: #fff; }
+  a.store:active { opacity: .8; }
+  .soon { border: 2px dashed var(--line); color: var(--sub); }
+  .farm { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .farm p { margin: 0; font-size: 14px; }
+  .code { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 4px 0 6px; }
+  .code b { font-size: 25px; letter-spacing: 1px; user-select: all; -webkit-user-select: all; }
+  .code button { min-height: 44px; min-width: 88px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="icon.png" alt="">
+  <h1>うしもうもう</h1>
+  <p class="lead">牛を育てて、牧場を大きくする酪農ゲーム</p>
+
+  <!-- Shown as they are if the script doesn't run. -->
+  <a class="store" id="ios" href="https://apps.apple.com/jp/app/id6846911216">App Store でダウンロード</a>
+  <a class="store" id="android" hidden>Google Play でダウンロード</a>
+  <div class="store soon" id="androidSoon">Android版は準備中</div>
+
+  <section class="farm" id="farm" hidden>
+    <p>この牛の牧場コード</p>
+    <div class="code"><b id="farmCode"></b><button type="button" id="copy">コピー</button></div>
+    <p>アプリの「友だちを追加」に入れると、<br>友だちになれます。</p>
+  </section>
+</main>
+<script>
+(function () {
+  // Android版を公開したら、ここに Google Play のURLを書く。書くだけで「準備中」がボタンに変わり、
+  // Android の人は自動でストアへ飛ぶ。空のあいだはどこへも飛ばさない。
+  // 例 "https://play.google.com/store/apps/details?id=com.ushimowmow.game"
+  var GOOGLE_PLAY_URL = "";
+
+  var byId = function (id) { return document.getElementById(id); };
+  var ua = navigator.userAgent;
+  var isAndroid = /Android/i.test(ua);
+  // iPad の Safari は Mac と名乗るので、指で触れる Mac は iPad とみなす。
+  var isIOS = !isAndroid && (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1));
+
+  if (GOOGLE_PLAY_URL) {
+    byId("android").href = GOOGLE_PLAY_URL;
+    byId("android").hidden = false;
+    byId("androidSoon").hidden = true;
+  }
+  if (isIOS) byId("android").hidden = byId("androidSoon").hidden = true;
+  if (isAndroid) byId("ios").hidden = true;
+
+  // 表紙のQRについてくる牧場コード（?farm=）。形の合うものだけ出す（FriendCode.Alphabet と同じ文字）。
+  var match = /[?&]farm=([A-HJ-NP-Z2-9]{8})(?:&|$)/.exec(location.search);
+  if (match) {
+    var code = match[1].slice(0, 4) + "-" + match[1].slice(4);
+    byId("farmCode").textContent = code;
+    byId("farm").hidden = false;
+    byId("copy").onclick = function () {
+      var done = function () { byId("copy").textContent = "コピーしました"; };
+      var select = function () { getSelection().selectAllChildren(byId("farmCode")); };
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, select);
+      else select();
+    };
+  }
+
+  // スマホは自動でストアへ。牧場コードがあるときは、目に入るように少し待つ。
+  // 画面にさわったら待つのをやめ、一度飛んだあとに戻ってきた人は飛ばさない。
+  var store = isIOS ? byId("ios").href : isAndroid ? GOOGLE_PLAY_URL : "";
+  var jumped = false;
+  try { jumped = sessionStorage.getItem("jumped") === "1"; } catch (e) {}
+  if (store && !jumped) {
+    var timer = setTimeout(function () {
+      try { sessionStorage.setItem("jumped", "1"); } catch (e) {}
+      location.href = store;
+    }, match ? 2500 : 300);
+    addEventListener("pointerdown", function () { clearTimeout(timer); });
+  }
+})();
+</script>
+</body>
+</html>
